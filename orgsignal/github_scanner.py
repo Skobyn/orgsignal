@@ -45,35 +45,44 @@ class GitHubScanner:
         """
         Find repos matching topics + languages.
         We use repos as entry points to discover their parent orgs.
+
+        GitHub search doesn't support OR between topic: qualifiers,
+        so we run one search per topic and merge/deduplicate results.
         """
-        query_parts = [f"topic:{t}" for t in topics]
+        lang_part = ""
         if languages:
-            lang_query = " OR ".join(f"language:{l}" for l in languages)
-            query_parts.append(f"({lang_query})")
-        query_parts.append(f"stars:>={min_stars}")
+            lang_part = " " + " ".join(f"language:{l}" for l in languages)
 
-        query = " ".join(query_parts)
+        seen_ids = set()
         results = []
-        page = 1
+        per_topic_limit = max(max_results // len(topics), 30) if topics else max_results
 
-        while len(results) < max_results:
-            data = self._get("/search/repositories", params={
-                "q": query,
-                "sort": "updated",
-                "order": "desc",
-                "per_page": 30,
-                "page": page,
-            })
+        for topic in (topics or [""]):
+            query = f"topic:{topic}{lang_part} stars:>={min_stars}" if topic else f"{lang_part.strip()} stars:>={min_stars}"
+            page = 1
 
-            items = data.get("items", [])
-            if not items:
-                break
+            while len(results) < max_results:
+                data = self._get("/search/repositories", params={
+                    "q": query,
+                    "sort": "updated",
+                    "order": "desc",
+                    "per_page": 30,
+                    "page": page,
+                })
 
-            results.extend(items)
-            page += 1
+                items = data.get("items", [])
+                if not items:
+                    break
 
-            if len(data.get("items", [])) < 30:
-                break  # Last page
+                for item in items:
+                    if item["id"] not in seen_ids:
+                        seen_ids.add(item["id"])
+                        results.append(item)
+
+                page += 1
+
+                if len(items) < 30 or len(results) >= max_results:
+                    break
 
         return results[:max_results]
 

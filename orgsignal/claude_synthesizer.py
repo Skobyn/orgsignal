@@ -20,7 +20,14 @@ Claude returns:
 import json
 import anthropic
 
-client = anthropic.Anthropic()
+_client = None
+
+
+def _get_client():
+    global _client
+    if _client is None:
+        _client = anthropic.Anthropic()
+    return _client
 
 
 def build_system_prompt(company_config: dict) -> str:
@@ -157,7 +164,7 @@ def synthesize_lead(
         decision_makers=dm_text,
     )
 
-    response = client.messages.create(
+    response = _get_client().messages.create(
         model="claude-sonnet-4-20250514",
         max_tokens=1200,
         system=build_system_prompt(company_config),
