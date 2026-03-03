@@ -1,0 +1,40 @@
+# OrgSignal Configuration
+# Edit this file to define your Ideal Customer Profile (ICP)
+# Full docs: https://github.com/yourusername/orgsignal
+
+search:
+  # GitHub repo topics to target
+  # Browse topics at: https://github.com/topics
+  topics:
+    - "saas"
+    - "b2b"
+    - "api"
+
+  # Only include repos using these primary languages (optional — remove to include all)
+  languages:
+    - "python"
+    - "typescript"
+    - "javascript"
+
+  # Minimum stars — filters out abandoned/toy projects
+  min_stars: 10
+
+  # Contributor count bounds — filters too-small and too-large orgs
+  min_contributors: 3
+  max_contributors: 100
+
+  # How many total repos to scan in this run
+  max_results: 100
+
+# Your company — Claude uses this to evaluate fit and write emails
+your_company:
+  name: "Acme Analytics"
+  description: "AI-powered analytics and revenue intelligence for B2B SaaS companies"
+  pitch: "We help engineering-led teams understand what's driving churn, expansion, and conversion — without building it themselves"
+
+output:
+  # Only include leads scored at or above this threshold (1-10)
+  min_score: 6
+
+  # Output format: "csv" or "json"
+  format: "csv"
